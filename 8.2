@@ -1,0 +1,59 @@
+your-project/
+├── .github/
+│   └── workflows/
+│       └── main.yml
+├── package.json
+├── src/
+└── ...
+name: CI/CD Pipeline
+
+# Trigger workflow on every push to main branch
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js environment
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # Step 3: Install dependencies
+      - name: Install dependencies
+        run: npm install
+
+      # Step 4: Run tests
+      - name: Run tests
+        run: npm test --if-present
+
+      # Step 5: Build project
+      - name: Build project
+        run: npm run build
+
+  # Optional deployment job
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      # Checkout code again
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Deploy to GitHub Pages (example)
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
